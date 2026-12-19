@@ -44,8 +44,18 @@ src/bowstreet/
 ├── runners/     # the loop: a request in, supervised tool calls out
 ├── dispatch/    # the single choke point every tool call passes through
 ├── sandbox/     # process confinement (sandlock)
-├── model/       # ScriptedModel, VLLMModel
-└── telemetry/   # spans + content-addressed message store
+├── model/       # ScriptedModel, OpenAIModel
+├── telemetry/   # spans + content-addressed message store
+└── cli/         # the terminal adapter (typer); not imported by the layers above
+```
+
+The first five are the harness; `cli/` is a renderer of it. Adapters depend on
+the core, never the other way round — `tests/test_layering.py` enforces that,
+so the same loop can be driven by a terminal, a webservice, or a test without
+being forked. `typer` is therefore an extra, not a core dependency:
+
+```console
+pip install 'bowstreet-runners[cli]'
 ```
 
 The distribution is `bowstreet-runners`; the import root is `bowstreet`. So:
