@@ -10,4 +10,19 @@ Two implementations, one protocol:
     An async HTTP client for an OpenAI-compatible endpoint, with structured
     output requested through the server's constrained decoding rather than
     through prompt wording.
+
+The protocol is structural: an implementation does not import this package to
+be a model, it only has to answer ``query``.
 """
+
+from typing import Any, Protocol
+
+
+class Model(Protocol):
+    """Anything that can answer a list of chat messages."""
+
+    async def query(
+        self, messages: list[dict[str, Any]], **kwargs: Any
+    ) -> dict[str, Any]:
+        """Return the response body for ``messages``, as the server sent it."""
+        ...

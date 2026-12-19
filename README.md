@@ -79,6 +79,32 @@ uv run pytest
 
 Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).
 
+### Talking to a model
+
+`bowstreet ask` sends one message to an OpenAI-compatible endpoint and prints
+the reply. The endpoint, model name and API key come from `BOWSTREET_BASE_URL`,
+`BOWSTREET_MODEL` and `BOWSTREET_API_KEY`, falling back to the defaults in
+`src/bowstreet/model/openai.py`.
+
+Keep your own values in a local `.env` (git-ignored) and let `uv` load it, so
+nothing has to be exported into the shell:
+
+```console
+cp .env.example .env
+$EDITOR .env
+uv run --env-file .env bowstreet ask "hello"
+```
+
+`--env-file` is a `uv run` flag, not a `bowstreet` one: it sets the variables
+for the process, which is why the library itself never reads a file. Without it
+the defaults apply, or you can pass `--base-url` and `--model` per call.
+
+`BOWSTREET_BASE_URL` is the base the server documents, without
+`/chat/completions`; `/chat/completions` is appended to it. Some servers put
+their API under `/v1`, some do not — the DenkBox box on the LAN, for instance,
+uses `http://192.168.50.229/api/llm` with model `Kolibri-1-GGUF` and a bearer
+token.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
