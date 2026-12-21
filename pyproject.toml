@@ -1,7 +1,7 @@
 [project]
 name = "bowstreet-runners"
 version = "0.1.0"
-description = "An agent harness for studying prompt-injection defences pattern by pattern."
+description = "An agent harness for testing agent-harness security and best practices."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -39,6 +39,10 @@ dev = [
     "pytest-asyncio>=0.24",
     "ruff>=0.8",
     "typer>=0.15",
+]
+docs = [
+    "zensical>=0.1.7",
+    "mkdocstrings-python>=1.18",
 ]
 
 [build-system]

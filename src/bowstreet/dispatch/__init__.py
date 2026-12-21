@@ -5,5 +5,5 @@ before it can have an effect. That is the whole point: a control that is not
 on every path is not a control (see the reference-monitor test:
 complete mediation, tamperproof, verifiable).
 
-Patterns are enforced here, not in prompts.
+Policies are enforced here, not in prompts.
 """

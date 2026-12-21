@@ -1,0 +1,3 @@
+# `bowstreet.dispatch`
+
+::: bowstreet.dispatch

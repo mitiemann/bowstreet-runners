@@ -1,7 +1,6 @@
 # Bow Street Runners
 
-An agent harness for studying prompt-injection defences, one design pattern at
-a time.
+An agent harness for testing agent-harness security and best practices.
 
 Named for the [Bow Street Runners](https://en.wikipedia.org/wiki/Bow_Street_Runners)
 (1749–1839): investigators attached to a magistrates' court rather than to the
@@ -9,13 +8,29 @@ force they policed. The harness borrows the shape — agents under supervision,
 with an observer that is not the observed.
 
 > **Status: scaffold.** The structure and tooling are in place; the layers are
-> being filled in. See [`docs/roadmap.md`](docs/roadmap.md).
+> being filled in.
 
 ## What this is
 
-A small, readable harness that makes the design patterns from
-[*Design Patterns for Securing LLM Agents against Prompt Injections*](https://arxiv.org/abs/2506.08837)
-concrete and comparable:
+A small, readable harness in which the security properties of an agent harness
+can be built, attacked and measured. Each layer is a place where a control can
+hold or fail:
+
+- **Control flow** — which tool calls may still happen once untrusted text has
+  been read.
+- **Tool mediation** — whether every call really passes one choke point.
+- **Confinement** — whether a denied effect is denied by the kernel rather than
+  by the prompt.
+- **Observability** — whether the record of a run is evidence or only the
+  agent's account of itself.
+
+The aim is to turn claims about safe agent design into runs that can be
+repeated and checked, and to distil the ones that hold into best practices.
+
+### Control-flow patterns
+
+One area of study is the design patterns from
+[*Design Patterns for Securing LLM Agents against Prompt Injections*](https://arxiv.org/abs/2506.08837):
 
 | Pattern | The idea, in one line |
 |---|---|
@@ -31,9 +46,9 @@ been read, what may still happen?**
 
 ## Why there is no agent framework here
 
-The patterns are about control flow. A framework exists to own control flow, so
-building inside one would mean writing the security-relevant logic in someone
-else's loop. This harness is deliberately assembled from libraries — a model
+The controls under test are about control flow. A framework exists to own
+control flow, so building inside one would mean writing the security-relevant
+logic in someone else's loop. This harness is deliberately assembled from libraries — a model
 client, a dispatcher, a sandbox, a tracer — so that every decision is visible
 in the source.
 
@@ -75,6 +90,16 @@ uv sync
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
+```
+
+### Documentation
+
+The docs are built with [Zensical](https://zensical.org/) from `docs/` and the
+docstrings in `src/` (via mkdocstrings); configuration is in `zensical.toml`.
+
+```console
+uv run --group docs zensical serve          # live preview
+uv run --group docs zensical build --strict # what CI runs
 ```
 
 Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).

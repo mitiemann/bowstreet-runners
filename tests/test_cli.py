@@ -20,7 +20,7 @@ def test_version_flag() -> None:
 
 def test_no_arguments_shows_help() -> None:
     result = runner.invoke(app, [])
-    assert "prompt-injection" in result.stdout
+    assert "agent-harness security" in result.stdout
 
 
 def test_ask_prints_reply(monkeypatch: pytest.MonkeyPatch) -> None:

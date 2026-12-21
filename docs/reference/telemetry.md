@@ -1,0 +1,3 @@
+# `bowstreet.telemetry`
+
+::: bowstreet.telemetry

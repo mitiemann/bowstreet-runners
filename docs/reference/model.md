@@ -1,0 +1,3 @@
+# `bowstreet.model`
+
+::: bowstreet.model
