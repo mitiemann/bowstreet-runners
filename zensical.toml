@@ -6,6 +6,7 @@ repo_name = "mitiemann/bowstreet-runners"
 edit_uri = "edit/main/docs/"
 nav = [
   { "Overview" = "index.md" },
+  { "Connecting a model" = "models.md" },
   { "Command line" = "cli.md" },
   { "API reference" = [
     "reference/index.md",

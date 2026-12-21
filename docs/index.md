@@ -43,5 +43,6 @@ Each layer of the harness is a place where a control can hold or fail:
   agent's account of itself.
 
 See the [README](https://github.com/mitiemann/bowstreet-runners#readme) for
-setup, the [command line](cli.md) page for the `bowstreet` command, and the
+setup, [Connecting a model](models.md) for where the model runs, the
+[command line](cli.md) page for the `bowstreet` command, and the
 [API reference](reference/index.md) for the layers.
