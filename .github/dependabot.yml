@@ -1,6 +1,11 @@
 # Weekly update PRs for the GitHub Actions (pinned to commit SHAs, so they
 # would otherwise never move) and for the Python dependencies in uv.lock.
 #
+# A cooldown holds back a new release for a week before it is proposed:
+# compromised releases are usually spotted and pulled within days, and
+# waiting costs little for anything but security fixes, which Dependabot's
+# security updates propose regardless.
+#
 # Updates are grouped, one PR per ecosystem per week, to keep the noise
 # down. PR titles get a Conventional Commits prefix, so they pass the
 # PR-title check and count as a patch release.
@@ -10,6 +15,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: ci
       include: scope
@@ -21,6 +28,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: build
       include: scope
