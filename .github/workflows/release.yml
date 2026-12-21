@@ -1,0 +1,111 @@
+name: Release
+
+# A release is made only here, and only by hand (Actions -> Release -> Run
+# workflow). It derives the version from the commits since the last release
+# (scripts/next-version.sh), builds the package with that version, pushes
+# the tag vX.Y.Z and creates a GitHub Release with the built files attached.
+#
+# Nothing is published to PyPI.
+#
+# `dry_run` (on by default) stops after the build and only reports what the
+# release would be.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only report the version and build; don't tag or release"
+        type: boolean
+        default: true
+
+# One release at a time: the next version is only sound if no other run can
+# push a tag meanwhile.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # pushes the tag, creates the GitHub Release
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Releases are made from main only, not from ${GITHUB_REF}." >&2
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the whole history and all tags: the version comes from them
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python
+        run: uv python install
+
+      - name: Work out the version
+        id: version
+        run: |
+          last=$(scripts/next-version.sh last)
+          next=$(scripts/next-version.sh next)
+          echo "Last release: ${last:-none}; next: ${next}"
+          echo "version=${next}" >> "$GITHUB_OUTPUT"
+
+      - name: Check before releasing
+        run: |
+          uv sync --locked
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest
+
+      # Tag locally first, so the build reads the release version from it;
+      # the tag is pushed only once the build has worked.
+      - name: Build
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v${VERSION}" -m "v${VERSION}"
+          uv build
+          ls dist
+          for f in dist/*; do
+            case $f in
+              *"-${VERSION}"[.-]*) ;;
+              *) echo "::error::${f} doesn't carry version ${VERSION}." >&2; exit 1 ;;
+            esac
+          done
+
+      - name: Push the tag
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: git push origin "refs/tags/v${VERSION}"
+
+      - name: Create the GitHub Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v${VERSION}" dist/* \
+            --verify-tag --title "v${VERSION}" --generate-notes
+
+      - name: Summary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [[ $DRY_RUN == true ]]; then
+            echo "## Dry run: the next release would be v${VERSION}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Released v${VERSION}" >> "$GITHUB_STEP_SUMMARY"
+            echo "${{ github.server_url }}/${{ github.repository }}/releases/tag/v${VERSION}" >> "$GITHUB_STEP_SUMMARY"
+          fi

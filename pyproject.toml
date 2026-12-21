@@ -1,6 +1,7 @@
 [project]
 name = "bowstreet-runners"
-version = "0.1.0"
+# Derived from the latest release tag (vX.Y.Z) by hatch-vcs; see README.
+dynamic = ["version"]
 description = "Supervising agents you cannot trust."
 readme = "README.md"
 license = "Apache-2.0"
@@ -46,12 +47,21 @@ docs = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.13.17,<0.14.0"]
-build-backend = "uv_build"
+requires = ["hatchling>=1.27", "hatch-vcs>=0.5"]
+build-backend = "hatchling.build"
 
-[tool.uv.build-backend]
-module-name = "bowstreet"
-module-root = "src"
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.version.raw-options]
+# Between releases the version is the next patch as a dev release,
+# e.g. 0.1.1.dev3+g1a2b3c4: never a bare release number.
+version_scheme = "guess-next-dev"
+# Before the first release tag exists.
+fallback_version = "0.0.0"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bowstreet"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

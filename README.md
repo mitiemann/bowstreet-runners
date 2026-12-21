@@ -126,6 +126,28 @@ uv run --group docs zensical build --strict # what CI runs
 
 Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).
 
+### Pull requests and releases
+
+`main` is squash-merged, so each PR becomes one commit whose subject is the
+PR title. Titles follow [Conventional Commits](https://www.conventionalcommits.org/)
+(`feat: …`, `fix: …`, `docs: …`; `!` after the type for a breaking change),
+and CI checks them.
+
+A release is made by hand: **Actions → Release → Run workflow**. It works out
+the version from the PR titles merged since the last release, tags `vX.Y.Z`,
+and creates a GitHub Release with the built package attached. Leave *dry run*
+ticked to only see what the version would be. Locally:
+
+```console
+scripts/next-version.sh       # the next release's version
+```
+
+While the version is below 1.0, `feat` and breaking changes bump the minor
+version and everything else bumps the patch version. From 1.0 on, breaking
+changes bump the major version. The package's version is read from the latest
+tag at build time; between releases it is a dev version such as
+`0.1.1.dev3+g1a2b3c4`. Nothing is published to PyPI.
+
 ### Talking to a model
 
 `bowstreet ask` sends one message to an OpenAI-compatible endpoint and prints
@@ -148,9 +170,8 @@ the defaults apply, or you can pass `--base-url` and `--model` per call.
 
 `BOWSTREET_BASE_URL` is the base the server documents, without
 `/chat/completions`; `/chat/completions` is appended to it. Some servers put
-their API under `/v1`, some do not — the DenkBox box on the LAN, for instance,
-uses `http://192.168.50.229/api/llm` with model `Kolibri-1-GGUF` and a bearer
-token.
+their API under `/v1` (vLLM: `http://localhost:8000/v1`), some do not; use
+whatever the server documents.
 
 ## Licence
 
