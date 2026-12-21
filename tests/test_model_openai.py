@@ -5,6 +5,8 @@ handling of what comes back, not the server.
 """
 
 import json
+from collections.abc import Callable
+from typing import Any
 
 import httpx
 import pytest
@@ -16,15 +18,18 @@ COMPLETION = {
 }
 
 
-def _model(handler, **config) -> OpenAIModel:
+def _model(
+    handler: Callable[[httpx.Request], httpx.Response], api_key: str | None = None
+) -> OpenAIModel:
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     return OpenAIModel(
-        OpenAIConfig(base_url="http://test/v1", model="m", **config), client=client
+        OpenAIConfig(base_url="http://test/v1", model="m", api_key=api_key),
+        client=client,
     )
 
 
 async def test_query_posts_chat_completion() -> None:
-    seen: dict = {}
+    seen: dict[str, Any] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen["url"] = str(request.url)
@@ -45,7 +50,7 @@ async def test_query_posts_chat_completion() -> None:
 
 
 async def test_api_key_becomes_bearer_header() -> None:
-    seen: dict = {}
+    seen: dict[str, Any] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen["auth"] = request.headers.get("authorization")
@@ -56,7 +61,7 @@ async def test_api_key_becomes_bearer_header() -> None:
 
 
 async def test_no_api_key_sends_no_authorization() -> None:
-    seen: dict = {}
+    seen: dict[str, Any] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen["auth"] = request.headers.get("authorization")
