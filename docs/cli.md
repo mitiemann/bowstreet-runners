@@ -5,16 +5,15 @@ harness, and renders the result. It is not part of the harness API. The core
 layers never import it (enforced by `tests/test_layering.py`), so it is
 documented here and not in the [API reference](reference/index.md).
 
-Install it with the `cli` extra:
-
-```console
-pip install 'bowstreet-runners[cli]'
-```
+Its one dependency, `typer`, is an optional extra (`cli`), so the core can be
+installed without it. In a clone, `uv sync` installs it along with the other
+development tools.
 
 ## `bowstreet ask`
 
 Send one message to an OpenAI-compatible endpoint and print the reply. No tools,
-no loop.
+no loop. [Connecting a model](models.md) explains where the model can run and
+how to point the harness at it.
 
 ```console
 uv run --env-file .env bowstreet ask "hello"

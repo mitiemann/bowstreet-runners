@@ -50,30 +50,6 @@ hold or fail:
 The aim is to turn claims about safe agent design into runs that can be
 repeated and checked, and to distil the ones that hold into best practices.
 
-### Control-flow patterns
-
-One area of study is the design patterns from the paper above:
-
-| Pattern | The idea, in one line |
-|---|---|
-| Action-selector | The model chooses from a fixed set of calls; results never feed back. |
-| Plan-then-execute | The plan is fixed before untrusted data is read. |
-| Map-reduce | Each untrusted item is processed in isolation; outputs are constrained. |
-| Dual LLM | A privileged planner never reads untrusted text; a quarantined model never acts. |
-| Code-then-execute | Control flow is a program, frozen before data is touched. |
-| Context-minimization | The request is removed from context once it has done its job. |
-
-Each pattern is a different answer to one question: **after untrusted text has
-been read, what may still happen?**
-
-## Why there is no agent framework here
-
-The controls under test are about control flow. A framework exists to own
-control flow, so building inside one would mean writing the security-relevant
-logic in someone else's loop. This harness is deliberately assembled from libraries — a model
-client, a dispatcher, a sandbox, a tracer — so that every decision is visible
-in the source.
-
 ## Layout
 
 ```
@@ -87,23 +63,42 @@ src/bowstreet/
 ```
 
 The first five are the harness; `cli/` is a renderer of it. Adapters depend on
-the core, never the other way round — `tests/test_layering.py` enforces that,
+the core, never the other way round, and `tests/test_layering.py` enforces that,
 so the same loop can be driven by a terminal, a webservice, or a test without
-being forked. `typer` is therefore an extra, not a core dependency:
+being forked.
 
-```console
-pip install 'bowstreet-runners[cli]'
-```
-
-The distribution is `bowstreet-runners`; the import root is `bowstreet`. So:
-
-```console
-pip install bowstreet-runners
-```
+The distribution is `bowstreet-runners`; the import root is `bowstreet`, and the
+layer is in the import path:
 
 ```python
-from bowstreet.runners import ...  # the layer is in the import path
+from bowstreet.runners import ...
 ```
+
+## Getting started
+
+Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/). The package is not
+on PyPI yet; work from a clone:
+
+```console
+git clone https://github.com/mitiemann/bowstreet-runners
+cd bowstreet-runners
+uv sync
+```
+
+`bowstreet ask` sends one message to an OpenAI-compatible endpoint and prints
+the reply. Put the endpoint, model name and API key in a local `.env`
+(git-ignored) and let `uv` load it:
+
+```console
+cp .env.example .env
+$EDITOR .env
+uv run --env-file .env bowstreet ask "hello"
+```
+
+The model can run on your own machine, on an inference server in your network,
+or at a hosted or paid inference service. See
+[Connecting a model](https://github.com/mitiemann/bowstreet-runners/blob/main/docs/models.md)
+for the options and settings.
 
 ## Development
 
@@ -123,8 +118,6 @@ docstrings in `src/` (via mkdocstrings); configuration is in `zensical.toml`.
 uv run --group docs zensical serve          # live preview
 uv run --group docs zensical build --strict # what CI runs
 ```
-
-Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).
 
 ### Pull requests and releases
 
@@ -147,31 +140,6 @@ version and everything else bumps the patch version. From 1.0 on, breaking
 changes bump the major version. The package's version is read from the latest
 tag at build time; between releases it is a dev version such as
 `0.1.1.dev3+g1a2b3c4`. Nothing is published to PyPI.
-
-### Talking to a model
-
-`bowstreet ask` sends one message to an OpenAI-compatible endpoint and prints
-the reply. The endpoint, model name and API key come from `BOWSTREET_BASE_URL`,
-`BOWSTREET_MODEL` and `BOWSTREET_API_KEY`, falling back to the defaults in
-`src/bowstreet/model/openai.py`.
-
-Keep your own values in a local `.env` (git-ignored) and let `uv` load it, so
-nothing has to be exported into the shell:
-
-```console
-cp .env.example .env
-$EDITOR .env
-uv run --env-file .env bowstreet ask "hello"
-```
-
-`--env-file` is a `uv run` flag, not a `bowstreet` one: it sets the variables
-for the process, which is why the library itself never reads a file. Without it
-the defaults apply, or you can pass `--base-url` and `--model` per call.
-
-`BOWSTREET_BASE_URL` is the base the server documents, without
-`/chat/completions`; `/chat/completions` is appended to it. Some servers put
-their API under `/v1` (vLLM: `http://localhost:8000/v1`), some do not; use
-whatever the server documents.
 
 ## Licence
 
