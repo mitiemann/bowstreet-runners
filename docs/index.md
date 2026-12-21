@@ -1,14 +1,17 @@
 # Bow Street Runners
 
-An agent harness for testing agent-harness security and best practices.
+*Supervising agents you cannot trust.*
+
+If an LLM agent is your employee, how do you deal with the fact that it might
+turn evil? Security calls this an insider threat: an agent that might be fooled,
+or might be foul. Bow Street Runners is a harness for building, attacking and
+measuring the controls that contain one.
 
 !!! warning "Status: scaffold"
 
     The structure and tooling are in place; the layers are being filled in.
 
-The harness is a place where the security properties of an agent harness can be
-built, attacked and measured. Each layer is a place where a control can hold or
-fail:
+Each layer of the harness is a place where a control can hold or fail:
 
 - **Control flow**: which tool calls may still happen once untrusted text has
   been read.

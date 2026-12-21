@@ -1,7 +1,7 @@
 [project]
 name = "bowstreet-runners"
 version = "0.1.0"
-description = "An agent harness for testing agent-harness security and best practices."
+description = "Supervising agents you cannot trust."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

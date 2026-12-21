@@ -16,7 +16,7 @@ from bowstreet.model.openai import ModelError, OpenAIConfig, OpenAIModel, reply_
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
-    help="An agent harness for testing agent-harness security and best practices.",
+    help="Supervising agents you cannot trust.",
 )
 
 
@@ -36,7 +36,7 @@ def main(
         help="Show the version and exit.",
     ),
 ) -> None:
-    """An agent harness for testing agent-harness security and best practices."""
+    """Supervising agents you cannot trust."""
 
 
 @app.command()

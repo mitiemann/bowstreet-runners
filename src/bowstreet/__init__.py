@@ -1,4 +1,4 @@
-"""Bow Street Runners — a harness for testing agent-harness security and practice.
+"""Bow Street Runners — supervising agents you cannot trust.
 
 The distribution is published as ``bowstreet-runners``; the import root is
 ``bowstreet``. Subpackages are the layers of the harness, and their names are

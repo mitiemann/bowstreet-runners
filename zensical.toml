@@ -1,6 +1,6 @@
 [project]
 site_name = "Bow Street Runners"
-site_description = "An agent harness for testing agent-harness security and best practices."
+site_description = "Supervising agents you cannot trust."
 repo_url = "https://github.com/mitiemann/bowstreet-runners"
 repo_name = "mitiemann/bowstreet-runners"
 edit_uri = "edit/main/docs/"
