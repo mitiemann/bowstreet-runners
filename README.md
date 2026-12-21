@@ -15,10 +15,29 @@ with an observer that is not the observed.
 > **Status: scaffold.** The structure and tooling are in place; the layers are
 > being filled in.
 
+## The principle
+
+Whether an agent was fooled or is foul cannot be told from the outside, so the
+principles and processes should not care which. Bow Street Runners draws on
+three traditions that already work this way:
+
+- **Operating-system security**: confinement that limits what an action can
+  do, whatever its intent, e.g. [sandlock](https://github.com/multikernel/sandlock),
+  Landlock, seccomp, or kernel-level action policies such as
+  [ActPlane](https://arxiv.org/abs/2606.25189).
+- **Design patterns from the ML community**: control flow that limits what can
+  still happen after untrusted text has been read, e.g.
+  [*Design Patterns for Securing LLM Agents against Prompt Injections*](https://arxiv.org/abs/2506.08837).
+- **Corporate insider-threat controls**: least privilege, separation of duties,
+  four-eyes approval and audit trails nobody can edit, the rules companies
+  apply to people they have to trust without being able to verify.
+
+The harness is where these become runs that can be repeated and checked.
+
 ## What this is
 
-A small, readable harness. Each layer is a place where a control can hold or
-fail:
+A small, readable harness. Each of its layers is a place where a control can
+hold or fail:
 
 - **Control flow** — which tool calls may still happen once untrusted text has
   been read.
@@ -33,8 +52,7 @@ repeated and checked, and to distil the ones that hold into best practices.
 
 ### Control-flow patterns
 
-One area of study is the design patterns from
-[*Design Patterns for Securing LLM Agents against Prompt Injections*](https://arxiv.org/abs/2506.08837):
+One area of study is the design patterns from the paper above:
 
 | Pattern | The idea, in one line |
 |---|---|
