@@ -3,8 +3,8 @@
 Two implementations, one protocol:
 
 ``ScriptedModel``
-    Deterministic, no network. The default for tests and for comparing
-    patterns, so that the topology is the only variable under measurement.
+    Deterministic, no network. The default for tests and experiments, so
+    that the harness under test is the only variable being measured.
 
 ``OpenAIModel``
     An async HTTP client for an OpenAI-compatible endpoint, with structured

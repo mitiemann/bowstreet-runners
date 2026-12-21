@@ -1,4 +1,4 @@
-"""Bow Street Runners — an agent harness for studying prompt-injection defences.
+"""Bow Street Runners — supervising agents you cannot trust.
 
 The distribution is published as ``bowstreet-runners``; the import root is
 ``bowstreet``. Subpackages are the layers of the harness, and their names are

@@ -31,3 +31,7 @@ htmlcov/
 .vscode/
 *.swp
 .DS_Store
+
+# Documentation build output
+site/
+.cache/
