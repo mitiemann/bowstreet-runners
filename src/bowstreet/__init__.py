@@ -21,4 +21,6 @@ Import root is deliberately sparse: the API lives in the subpackages so that
 an import path tells the reader which layer they are touching.
 """
 
-__version__ = "0.1.0"
+from importlib.metadata import version as _version
+
+__version__ = _version("bowstreet-runners")
