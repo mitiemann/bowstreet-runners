@@ -5,6 +5,7 @@ handling of what comes back, not the server.
 """
 
 import json
+import ssl
 from collections.abc import Callable
 from typing import Any
 
@@ -26,6 +27,26 @@ def _model(
         OpenAIConfig(base_url="http://test/v1", model="m", api_key=api_key),
         client=client,
     )
+
+
+async def test_own_client_verifies_against_the_system_store(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: dict[str, Any] = {}
+    real_client = httpx.AsyncClient
+
+    def client(**kwargs: Any) -> httpx.AsyncClient:
+        seen.update(kwargs)
+        transport = httpx.MockTransport(lambda _: httpx.Response(200, json=COMPLETION))
+        return real_client(transport=transport)
+
+    monkeypatch.setattr(httpx, "AsyncClient", client)
+    await OpenAIModel(OpenAIConfig()).query([])
+
+    context = seen["verify"]
+    assert isinstance(context, ssl.SSLContext)
+    assert context.verify_mode == ssl.CERT_REQUIRED
+    assert context.check_hostname
 
 
 async def test_query_posts_chat_completion() -> None:

@@ -44,6 +44,12 @@ path; use whatever the server's documentation says. Typical values:
 | OpenAI | `https://api.openai.com/v1` |
 | OpenRouter | `https://openrouter.ai/api/v1` |
 
+### HTTPS certificates
+
+The server's certificate is checked against your system's trust store. A server
+with a certificate from a private CA therefore works once that CA is installed
+on your machine. To use a different bundle, set `SSL_CERT_FILE`.
+
 ## Keeping settings in `.env`
 
 Keep your own values in a local `.env` and let `uv` load it, so nothing has to
