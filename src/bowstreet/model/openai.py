@@ -7,6 +7,7 @@ visible in the source.
 
 import json
 import os
+import ssl
 from typing import Any
 
 import httpx
@@ -63,7 +64,11 @@ class OpenAIModel:
             if self._client is not None:
                 response = await self._client.post(url, json=payload, headers=headers)
             else:
-                async with httpx.AsyncClient(timeout=self.config.timeout) as client:
+                # Trust what the system trusts, private CAs included. httpx on
+                # its own only knows the public CAs that certifi ships.
+                async with httpx.AsyncClient(
+                    timeout=self.config.timeout, verify=ssl.create_default_context()
+                ) as client:
                     response = await client.post(url, json=payload, headers=headers)
         except httpx.HTTPError as e:
             raise ModelError(f"{url}: {e}") from e
