@@ -17,6 +17,11 @@ be a model, it only has to answer ``query``.
 
 from typing import Any, Protocol
 
+from bowstreet.model.errors import ModelError
+from bowstreet.model.scripted import ScriptedModel
+
+__all__ = ["Model", "ModelError", "ScriptedModel"]
+
 
 class Model(Protocol):
     """Anything that can answer a list of chat messages."""
@@ -24,5 +29,9 @@ class Model(Protocol):
     async def query(
         self, messages: list[dict[str, Any]], **kwargs: Any
     ) -> dict[str, Any]:
-        """Return the response body for ``messages``, as the server sent it."""
+        """Return the response body for ``messages``, as the server sent it.
+
+        ``kwargs`` are further fields of the request body, such as ``tools``
+        or ``temperature``. Each value must be JSON-serialisable.
+        """
         ...
