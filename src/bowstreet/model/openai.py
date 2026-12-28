@@ -64,8 +64,6 @@ class OpenAIModel:
             if self._client is not None:
                 response = await self._client.post(url, json=payload, headers=headers)
             else:
-                # Trust what the system trusts, private CAs included. httpx on
-                # its own only knows the public CAs that certifi ships.
                 async with httpx.AsyncClient(
                     timeout=self.config.timeout, verify=ssl.create_default_context()
                 ) as client:
