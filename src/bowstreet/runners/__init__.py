@@ -9,3 +9,7 @@ of such policies; an unconstrained baseline is another.
 Nothing in this package imports a model provider directly; runners talk to
 :mod:`bowstreet.model` and dispatch through :mod:`bowstreet.dispatch`.
 """
+
+from bowstreet.runners.loop import RunResult, run_loop
+
+__all__ = ["RunResult", "run_loop"]

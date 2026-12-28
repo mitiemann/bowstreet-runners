@@ -7,3 +7,13 @@ complete mediation, tamperproof, verifiable).
 
 Policies are enforced here, not in prompts.
 """
+
+from bowstreet.dispatch.shell import (
+    SHELL_TOOL,
+    ExecutionResult,
+    Executor,
+    ToolCall,
+    dispatch,
+)
+
+__all__ = ["SHELL_TOOL", "ExecutionResult", "Executor", "ToolCall", "dispatch"]

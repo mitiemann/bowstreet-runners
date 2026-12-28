@@ -12,12 +12,10 @@ from typing import Any
 import httpx
 from pydantic import BaseModel
 
+from bowstreet.model.errors import ModelError
+
 DEFAULT_BASE_URL = "http://localhost:8000/v1"
 DEFAULT_MODEL = "Qwen/Qwen3-8B"
-
-
-class ModelError(RuntimeError):
-    """The endpoint was reached, but did not answer with a completion."""
 
 
 class OpenAIConfig(BaseModel):
@@ -51,7 +49,12 @@ class OpenAIModel:
     async def query(
         self, messages: list[dict[str, Any]], **kwargs: Any
     ) -> dict[str, Any]:
-        """POST ``messages`` and return the response body as the server sent it."""
+        """POST ``messages`` and return the response body as the server sent it.
+
+        ``kwargs`` are added to the request body as top-level fields, such as
+        ``tools`` or ``temperature``. A ``model`` field replaces the configured
+        one. Each value must be JSON-serialisable.
+        """
         url = f"{self.config.base_url.rstrip('/')}/chat/completions"
         payload = {"model": self.config.model, "messages": messages, **kwargs}
         headers = (
