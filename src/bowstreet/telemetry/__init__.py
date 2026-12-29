@@ -9,3 +9,19 @@ Message content is stored once, addressed by hash; spans carry a reference to
 a per-turn manifest. This keeps a 20-turn conversation linear instead of
 quadratic without giving up exact reconstruction.
 """
+
+from bowstreet.telemetry.audit import (
+    AuditLog,
+    CallRecord,
+    JsonlAuditLog,
+    MemoryAuditLog,
+    ResultRecord,
+)
+
+__all__ = [
+    "AuditLog",
+    "CallRecord",
+    "JsonlAuditLog",
+    "MemoryAuditLog",
+    "ResultRecord",
+]

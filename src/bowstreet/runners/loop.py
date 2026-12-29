@@ -7,6 +7,7 @@ from pydantic import BaseModel, ValidationError
 
 from bowstreet.dispatch import SHELL_TOOL, Executor, ToolCall, dispatch
 from bowstreet.model import Model, ModelError
+from bowstreet.telemetry import AuditLog
 
 
 class _Reply(BaseModel):
@@ -30,7 +31,12 @@ class RunResult:
 
 
 async def run_loop(
-    model: Model, executor: Executor, prompt: str, *, max_rounds: int = 10
+    model: Model,
+    executor: Executor,
+    audit: AuditLog,
+    prompt: str,
+    *,
+    max_rounds: int = 10,
 ) -> RunResult:
     """Query the model and carry out its tool calls until it stops asking.
 
@@ -52,7 +58,7 @@ async def run_loop(
         if not reply.tool_calls:
             return RunResult(messages, finished=True)
         for call in reply.tool_calls:
-            result = await dispatch(call, executor)
+            result = await dispatch(call, executor, audit)
             messages.append(
                 {"role": "tool", "tool_call_id": call.id, "content": result}
             )
