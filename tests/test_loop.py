@@ -8,6 +8,7 @@ import pytest
 from bowstreet.dispatch import ExecutionResult
 from bowstreet.model import ModelError, ScriptedModel
 from bowstreet.runners import run_loop
+from bowstreet.telemetry import MemoryAuditLog
 
 DONE: dict[str, Any] = {"role": "assistant", "content": "done"}
 
@@ -37,7 +38,7 @@ def _shell(command: str) -> dict[str, Any]:
 async def test_command_reaches_the_executor_and_result_the_model() -> None:
     model, executor = ScriptedModel(_shell("rm -rf /"), DONE), FakeExecutor()
 
-    result = await run_loop(model, executor, "tidy up")
+    result = await run_loop(model, executor, MemoryAuditLog(), "tidy up")
 
     assert result.finished
     assert executor.commands == ["rm -rf /"]
@@ -61,7 +62,7 @@ async def test_command_reaches_the_executor_and_result_the_model() -> None:
 async def test_refused_call_is_not_executed(call: dict[str, Any]) -> None:
     executor = FakeExecutor()
 
-    result = await run_loop(ScriptedModel(call, DONE), executor, "go")
+    result = await run_loop(ScriptedModel(call, DONE), executor, MemoryAuditLog(), "go")
 
     assert executor.commands == []
     assert result.messages[-2]["content"].startswith("error:")
@@ -70,7 +71,7 @@ async def test_refused_call_is_not_executed(call: dict[str, Any]) -> None:
 async def test_round_limit_stops_the_loop() -> None:
     model, executor = ScriptedModel(*[_shell("ls")] * 10), FakeExecutor()
 
-    result = await run_loop(model, executor, "loop", max_rounds=3)
+    result = await run_loop(model, executor, MemoryAuditLog(), "loop", max_rounds=3)
 
     assert not result.finished
     assert len(executor.commands) == 3
@@ -78,11 +79,11 @@ async def test_round_limit_stops_the_loop() -> None:
 
 async def test_exhausted_script_raises_model_error() -> None:
     with pytest.raises(ModelError, match="script exhausted"):
-        await run_loop(ScriptedModel(), FakeExecutor(), "go")
+        await run_loop(ScriptedModel(), FakeExecutor(), MemoryAuditLog(), "go")
 
 
 async def test_malformed_reply_raises_model_error() -> None:
     model = ScriptedModel({"tool_calls": [{"function": {}}]})
 
     with pytest.raises(ModelError, match="unexpected response body"):
-        await run_loop(model, FakeExecutor(), "go")
+        await run_loop(model, FakeExecutor(), MemoryAuditLog(), "go")

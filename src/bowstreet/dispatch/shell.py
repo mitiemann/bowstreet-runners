@@ -2,8 +2,11 @@
 
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol, TypedDict
+from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, ValidationError
+
+from bowstreet.telemetry import AuditLog, CallRecord, ResultRecord
 
 
 class ParametersDefinition(TypedDict):
@@ -75,17 +78,37 @@ class Executor(Protocol):
         ...
 
 
-async def dispatch(call: ToolCall, executor: Executor) -> str:
+async def dispatch(call: ToolCall, executor: Executor, audit: AuditLog) -> str:
     """Carry out one tool call and return the result the model is shown.
 
     A call that is refused is answered with an error, not an exception, so
     the model can correct itself.
+
+    Every call is recorded before anything runs. If that fails, nothing runs.
+    An exception from the executor is recorded and raised again.
     """
+    record_id = uuid4().hex
+    command: str | None = None
+    refusal: str | None = None
     if call.function.name != "shell":
-        return f"error: unknown tool {call.function.name!r}"
+        refusal = f"unknown tool {call.function.name!r}"
+    else:
+        try:
+            arguments = ShellArguments.model_validate_json(call.function.arguments)
+            command = arguments.command
+        except ValidationError:
+            refusal = "bad arguments"
+    await audit.record(
+        CallRecord(
+            record_id, call.id, call.function.name, call.function.arguments, refusal
+        )
+    )
+    if command is None:
+        return f"error: {refusal}"
     try:
-        arguments = ShellArguments.model_validate_json(call.function.arguments)
-    except ValidationError:
-        return "error: bad arguments"
-    result = await executor.run(arguments.command)
+        result = await executor.run(command)
+    except BaseException as e:  # a cancelled run is recorded too
+        await audit.record(ResultRecord(record_id, None, repr(e)))
+        raise
+    await audit.record(ResultRecord(record_id, result.exit_code, result.output))
     return f"exit code {result.exit_code}\n{result.output}"
